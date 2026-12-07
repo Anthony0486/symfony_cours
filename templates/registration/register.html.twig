@@ -42,6 +42,12 @@
                     <div class="text-xs text-red-600 mt-1">{{ form_errors(registrationForm.lastname) }}</div>
                 </div>
             </div>
+            {# Image de profil #}
+            <div>
+                {{ form_label(registrationForm.icon) }}
+                {{ form_widget(registrationForm.icon) }}
+                <div class="text-xs text-red-600 mt-1">{{ form_errors(registrationForm.icon) }}</div>
+            </div>
 
             {# Email #}
             <div>
@@ -52,9 +58,19 @@
 
             {# Mot de passe #}
             <div>
-                {{ form_label(registrationForm.plainPassword) }}
-                {{ form_widget(registrationForm.plainPassword) }}
-                <div class="text-xs text-red-600 mt-1">{{ form_errors(registrationForm.plainPassword) }}</div>
+                {{ form_label(registrationForm.plainPassword.first) }}
+                {{ form_widget(registrationForm.plainPassword.first) }}
+                <div class="text-xs text-red-600 mt-1">
+                    {{ form_errors(registrationForm.plainPassword) }}
+                    {{ form_errors(registrationForm.plainPassword.first) }}
+                </div>
+            </div>
+
+            {# Confirmation du mot de passe #}
+            <div>
+                {{ form_label(registrationForm.plainPassword.second) }}
+                {{ form_widget(registrationForm.plainPassword.second) }}
+                <div class="text-xs text-red-600 mt-1">{{ form_errors(registrationForm.plainPassword.second) }}</div>
             </div>
 
             {# Case à cocher CGU #}
