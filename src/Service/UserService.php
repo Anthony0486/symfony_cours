@@ -19,6 +19,14 @@ class UserService
         private readonly ValidatorInterface $validator,
         private readonly UploadFileService $upload
     ) {}
+        public function getUsers(): array
+    {
+        return $this->userRepository->findAll() ?? [];
+    }
+    public function getUserById(int $id): ?User
+    {
+        return $this->userRepository->find($id);
+    }
 
     public function editProfile(User $user): void
     {
