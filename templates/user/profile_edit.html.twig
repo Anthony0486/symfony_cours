@@ -49,6 +49,20 @@
                 <div class="text-xs text-red-600 mt-1">{{ form_errors(form.lastname) }}</div>
             </div>
 
+            {# Adresse e-mail #}
+            <div>
+                {{ form_label(form.email) }}
+                {{ form_widget(form.email) }}
+                <div class="text-xs text-red-600 mt-1">{{ form_errors(form.email) }}</div>
+            </div>
+
+            {# Image de profil #}
+            <div>
+                {{ form_label(form.icon) }}
+                {{ form_widget(form.icon) }}
+                <div class="text-xs text-red-600 mt-1">{{ form_errors(form.icon) }}</div>
+            </div>
+
             {# Bouton de validation #}
             <div class="pt-3">
                 {{ form_widget(form.edit) }}

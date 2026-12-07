@@ -3,13 +3,14 @@
 namespace App\Service;
 
 use App\Entity\User;
-use Doctrine\ORM\EntityManagerInterface;
 use App\Repository\UserRepository;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Symfony\Component\Validator\Validator\ValidatorInterface;
 use App\Service\UploadFileService;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Exception\ORMException;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 class UserService
 {
@@ -28,21 +29,15 @@ class UserService
         return $this->userRepository->find($id);
     }
 
-    public function editProfile(User $user): void
+    public function refreshUser(User $user): void
     {
-        $this->em->flush();
+        $this->em->refresh($user);
     }
 
     public function create(User $user, ?UploadedFile $file = null): array
     {
         //Setter le nom de l'image
         $user->setIcon('profil.png');
-
-        //Vérifier si le compte n'existe pas déja
-        if ($this->userRepository->findOneBy(["email" => $user->getEmail()])) {
-
-            return ["type" => "danger", "message" => "Le compte " . $user->getEmail() . " existe déja"];
-        }
 
         //Erreur de validations
         $errors = $this->validator->validate($user);
@@ -77,5 +72,41 @@ class UserService
         }
 
         return ["type" => "success", "message" => "Le compte " . $user->getEmail() . " a été ajouté"];
+    }
+
+    public function update(User $user, ?UploadedFile $file = null): array
+    {
+        $errors = $this->validator->validate($user);
+
+        if (count($errors) > 0) {
+            $this->em->refresh($user);
+
+            return ['type' => 'warning', 'message' => $errors[0]->getMessage()];
+        }
+
+        if ($file) {
+            try {
+                $newFilename = $this->upload->upload($file);
+                $user->setIcon($newFilename);
+            } catch (FileException $e) {
+                $this->em->refresh($user);
+
+                return ['type' => 'warning', 'message' => $e->getMessage()];
+            }
+        }
+
+        try {
+            $this->em->flush();
+        } catch (UniqueConstraintViolationException $e) {
+            $this->em->refresh($user);
+
+            return ['type' => 'danger', 'message' => 'Cette adresse e-mail est déjà utilisée par un autre compte.'];
+        } catch (ORMException $or) {
+            $this->em->refresh($user);
+
+            return ['type' => 'danger', 'message' => 'Enregistrement impossible'];
+        }
+
+        return ['type' => 'success', 'message' => 'Profil mis à jour avec succès.'];
     }
 }

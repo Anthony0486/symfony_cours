@@ -27,12 +27,16 @@ class UserProfileController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $file = $form->get('icon')->getData();
+            $flash = $this->userService->update($user, $file);
 
-            $this->userService->editProfile($user);
-
-            $this->addFlash('notice', 'Utilisateur mise à jour avec succés');
+            $this->addFlash($flash['type'], $flash['message']);
 
             return $this->redirectToRoute('user_profile_edit');
+        }
+
+        if ($form->isSubmitted()) {
+            $this->userService->refreshUser($user);
         }
 
         return $this->render('user/profile_edit.html.twig', [
