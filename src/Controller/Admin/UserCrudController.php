@@ -114,7 +114,13 @@ class UserCrudController extends AbstractCrudController
         $form = $this->createForm(ChangePasswordType::class);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->addFlash("type","warning");
+            /** @var string $plainPassword */
+            $plainPassword = $form->get('plainPassword')->getData();
+            $flash = $this->userService->changePassword($user, $plainPassword);
+
+            $this->addFlash($flash['type'], $flash['message']);
+
+            return $this->redirectToRoute('admin_user_index');
         }
         return $this->render('admin/user/change_password.html.twig', [
             'user' => $user,
