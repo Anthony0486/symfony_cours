@@ -48,7 +48,7 @@ class UserCrudController extends AbstractCrudController
                 ->hideOnIndex()
                 ->setUploadedFileNamePattern('[uuid].[extension]'),
             AssociationField::new('profilIcon')
-                ->renderAsEmbeddedForm(ProfilIconCrudController::class),
+                ->renderAsEmbeddedForm(ProfilIconCrudController::class, "create_profilIcon_inside_an_user","edit_profilIcon_inside_an_user"),
         ];
     }
 
