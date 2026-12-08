@@ -50,7 +50,7 @@ class UserCrudController extends AbstractCrudController
                 ->setUploadDir('public/uploads/images/')
                 ->hideOnIndex()
                 ->setUploadedFileNamePattern('[uuid].[extension]'),
-            AssociationField::new('profilIcon')
+            AssociationField::new('profilIcon', 'Image de profil')
                 ->renderAsEmbeddedForm(ProfilIconCrudController::class, "create_profilIcon_inside_an_user","edit_profilIcon_inside_an_user"),
         ];
     }
@@ -68,6 +68,12 @@ class UserCrudController extends AbstractCrudController
     return $actions
         ->update(Crud::PAGE_INDEX, Action::NEW, function (Action $action) {
             return $action->setIcon('fa fa-plus')->setLabel('Ajouter une utilisateurs');
+        })
+        ->update(Crud::PAGE_INDEX, Action::EDIT, function (Action $action) {
+            return $action->setIcon('')->setLabel('Modifier');
+        })
+        ->update(Crud::PAGE_INDEX, Action::DELETE, function (Action $action) {
+            return $action->setIcon('')->setLabel('Supprimer');
         })
         ->update(Crud::PAGE_EDIT, Action::SAVE_AND_RETURN, function (Action $action) {
             return $action->setIcon('')->setLabel('Sauvegarder les changements');

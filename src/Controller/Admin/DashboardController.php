@@ -38,6 +38,6 @@ class DashboardController extends AbstractDashboardController
         yield MenuItem::linkTo(CategoryCrudController::class, 'Catégories', 'fas fa-layer-group');
         yield MenuItem::linkTo(BookCrudController::class, 'Livres', 'fas fa-book');
         yield MenuItem::linkTo(UserCrudController::class, 'Utilisateurs', 'fas fa-users');
-        yield MenuItem::linkTo(ProfilIconCrudController::class, 'Icon de profil', 'fas fa-image');
+        yield MenuItem::linkTo(ProfilIconCrudController::class, 'Image de profil', 'fas fa-image');
     }
 }
