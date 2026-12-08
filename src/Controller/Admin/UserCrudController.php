@@ -111,12 +111,14 @@ class UserCrudController extends AbstractCrudController
         #[MapEntity(id: 'id')] User $user,
         Request $request
     ): Response {
-    $form = $this->createForm(ChangePasswordType::class);
-    $form->handleRequest($request);
-    return $this->render('admin/user/change_password.html.twig', [
-    'user' => $user,
-    'form' => $form
-    
-]);
+        $form = $this->createForm(ChangePasswordType::class);
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $this->addFlash("type","warning");
+        }
+        return $this->render('admin/user/change_password.html.twig', [
+            'user' => $user,
+            'form' => $form,
+        ]);
     }
 }
