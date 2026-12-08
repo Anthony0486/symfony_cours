@@ -3,9 +3,7 @@
 namespace App\Controller\Admin;
 
 use App\Entity\User;
-use App\Form\ChangePasswordType;
 use App\Service\UserService;
-use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
@@ -19,13 +17,16 @@ use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-
+use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 
 class UserCrudController extends AbstractCrudController
 {
     public function __construct(
         private readonly UserService $userService,
-    ) {}
+    ) {
+    }
     public static function getEntityFqcn(): string
     {
         return User::class;
@@ -60,16 +61,16 @@ class UserCrudController extends AbstractCrudController
                 ->hideOnIndex()
                 ->setUploadedFileNamePattern('[uuid].[extension]'),
             AssociationField::new('profilIcon', 'Image de profil')
-                ->renderAsEmbeddedForm(ProfilIconCrudController::class, "create_profilIcon_inside_an_user","edit_profilIcon_inside_an_user"),
+                ->renderAsEmbeddedForm(ProfilIconCrudController::class, "create_profilIcon_inside_an_user", "edit_profilIcon_inside_an_user"),
         ];
     }
 
-                public function configureCrud(Crud $crud): Crud
+    public function configureCrud(Crud $crud): Crud
     {
         return $crud
-        ->setPageTitle('index', 'Liste des utilisateurs')
-        ->setPageTitle('edit', 'Modifier l\'utilisateur')
-        ->setPageTitle('new', 'Ajouter un utilisateurs');
+            ->setPageTitle('index', 'Liste des utilisateurs')
+            ->setPageTitle('edit', 'Modifier l\'utilisateur')
+            ->setPageTitle('new', 'Ajouter un utilisateurs');
 
     }
     public function configureActions(Actions $actions): Actions
@@ -78,13 +79,13 @@ class UserCrudController extends AbstractCrudController
             ->linkToCrudAction('changePassword');
 
         return $actions
-            ->update(Crud::PAGE_INDEX, Action::NEW, function (Action $action) {
+            ->update(Crud::PAGE_INDEX, Action::NEW , function (Action $action) {
                 return $action->setIcon('fa fa-plus')->setLabel('Ajouter une utilisateurs');
             })
             ->update(Crud::PAGE_INDEX, Action::EDIT, function (Action $action) {
                 return $action->setIcon('')->setLabel('Détails');
             })
-            ->add(Crud::PAGE_INDEX, $changePassword)->setPermission(Action::DELETE,'ROLE_ADMIN')
+            ->add(Crud::PAGE_INDEX, $changePassword)->setPermission(Action::DELETE, 'ROLE_ADMIN')
             ->update(Crud::PAGE_EDIT, Action::SAVE_AND_RETURN, function (Action $action) {
                 return $action->setIcon('')->setLabel('Sauvegarder les changements');
             })
@@ -99,26 +100,17 @@ class UserCrudController extends AbstractCrudController
             });
     }
 
-    #[AdminRoute('/{entityId:user.id}/change-password', name: 'change_password')]
-    public function changePassword(User $user, Request $request): Response
-    {
-        $form = $this->createForm(ChangePasswordType::class);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            /** @var string $plainPassword */
-            $plainPassword = $form->get('plainPassword')->getData();
-            $flash = $this->userService->changePassword($user, $plainPassword);
-
-            $this->addFlash($flash['type'], $flash['message']);
-
-            return $this->redirectToRoute('admin_user_index');
-        }
-
-        return $this->render('admin/user/change_password.html.twig', [
-            'user' => $user,
-            'form' => $form,
-        ]);
+    #[AdminRoute(
+        path: '/{id}/change-password',
+        name: 'change_password',
+        options: ['methods' => ['GET', 'POST']]
+    )]
+    #[IsGranted('ROLE_ADMIN')]
+    public function changePassword(
+        #[MapEntity(id: 'id')] User $user,
+        Request $request
+    ): Response {
+        // Réponse temporaire pour vérifier le routage.
+        return new Response('Compte : ' . $user->getId());
     }
-
 }
