@@ -11,6 +11,9 @@ use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 
 
 class UserCrudController extends AbstractCrudController
@@ -51,5 +54,37 @@ class UserCrudController extends AbstractCrudController
                 ->renderAsEmbeddedForm(ProfilIconCrudController::class, "create_profilIcon_inside_an_user","edit_profilIcon_inside_an_user"),
         ];
     }
+
+                public function configureCrud(Crud $crud): Crud
+    {
+        return $crud
+        ->setPageTitle('index', 'Liste des utilisateurs')
+        ->setPageTitle('edit', 'Modifier l\'utilisateur')
+        ->setPageTitle('new', 'Ajouter un utilisateurs');
+
+    }
+    public function configureActions(Actions $actions): Actions
+{
+    return $actions
+        ->update(Crud::PAGE_INDEX, Action::NEW, function (Action $action) {
+            return $action->setIcon('fa fa-plus')->setLabel('Ajouter une utilisateurs');
+        })
+        ->update(Crud::PAGE_EDIT, Action::SAVE_AND_RETURN, function (Action $action) {
+            return $action->setIcon('')->setLabel('Sauvegarder les changements');
+        }
+        )
+        ->update(Crud::PAGE_EDIT, Action::SAVE_AND_CONTINUE, function (Action $action) {
+            return $action->setIcon('fa fa-pen')->setLabel('Sauvegarder');
+        }
+        )
+        ->update(Crud::PAGE_NEW, Action::SAVE_AND_ADD_ANOTHER, function (Action $action) {
+            return $action->setIcon('')->setLabel('Ajouter un nouveau');
+        }
+        )
+        ->update(Crud::PAGE_NEW, Action::SAVE_AND_RETURN, function (Action $action) {
+            return $action->setIcon('')->setLabel('Ajouter');
+        }
+        );
+}
 
 }

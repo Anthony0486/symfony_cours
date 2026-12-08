@@ -5,8 +5,11 @@ namespace App\Controller\Admin;
 use App\Entity\Category;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\TextEditorField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+
 
 class CategoryCrudController extends AbstractCrudController
 {
@@ -23,5 +26,36 @@ class CategoryCrudController extends AbstractCrudController
             TextField::new('name')
         ];
     }
+        public function configureCrud(Crud $crud): Crud
+    {
+        return $crud
+        ->setPageTitle('index', 'Liste des catégories')
+        ->setPageTitle('edit', 'Modifier la catégorie')
+        ->setPageTitle('new', 'Ajouter une catégorie');
+
+    }
+    public function configureActions(Actions $actions): Actions
+{
+    return $actions
+        ->update(Crud::PAGE_INDEX, Action::NEW, function (Action $action) {
+            return $action->setIcon('fa fa-plus')->setLabel('Ajouter une catégorie');
+        })
+        ->update(Crud::PAGE_EDIT, Action::SAVE_AND_RETURN, function (Action $action) {
+            return $action->setIcon('')->setLabel('Sauvegarder les changements');
+        }
+        )
+        ->update(Crud::PAGE_EDIT, Action::SAVE_AND_CONTINUE, function (Action $action) {
+            return $action->setIcon('fa fa-pen')->setLabel('Sauvegarder');
+        }
+        )
+        ->update(Crud::PAGE_NEW, Action::SAVE_AND_ADD_ANOTHER, function (Action $action) {
+            return $action->setIcon('')->setLabel('Ajouter un nouveau');
+        }
+        )
+        ->update(Crud::PAGE_NEW, Action::SAVE_AND_RETURN, function (Action $action) {
+            return $action->setIcon('')->setLabel('Ajouter');
+        }
+        );
+}
 
 }
