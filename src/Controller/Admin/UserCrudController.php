@@ -3,21 +3,29 @@
 namespace App\Controller\Admin;
 
 use App\Entity\User;
+use App\Form\ChangePasswordType;
+use App\Service\UserService;
+use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\EmailField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
-use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
-use Symfony\Component\Form\Extension\Core\Type\PasswordType;
-use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
-use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
-use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
-use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
+use Symfony\Component\Form\Extension\Core\Type\PasswordType;
+use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 
 class UserCrudController extends AbstractCrudController
 {
+    public function __construct(
+        private readonly UserService $userService,
+    ) {}
     public static function getEntityFqcn(): string
     {
         return User::class;
@@ -44,6 +52,7 @@ class UserCrudController extends AbstractCrudController
                         'mapped' => false,
                     ]
                 )
+                //Permet d'afficher et editer le/les champs uniquement en mode création
                 ->onlyWhenCreating(),
             ImageField::new('icon')
                 ->setBasePath('uploads/images/')
@@ -64,33 +73,52 @@ class UserCrudController extends AbstractCrudController
 
     }
     public function configureActions(Actions $actions): Actions
-{
-    return $actions
-        ->update(Crud::PAGE_INDEX, Action::NEW, function (Action $action) {
-            return $action->setIcon('fa fa-plus')->setLabel('Ajouter une utilisateurs');
-        })
-        ->update(Crud::PAGE_INDEX, Action::EDIT, function (Action $action) {
-            return $action->setIcon('')->setLabel('Modifier');
-        })
-        ->update(Crud::PAGE_INDEX, Action::DELETE, function (Action $action) {
-            return $action->setIcon('')->setLabel('Supprimer');
-        })
-        ->update(Crud::PAGE_EDIT, Action::SAVE_AND_RETURN, function (Action $action) {
-            return $action->setIcon('')->setLabel('Sauvegarder les changements');
+    {
+        $changePassword = Action::new('changePassword', 'Modifier le mot de passe', 'fa fa-key')
+            ->linkToCrudAction('changePassword');
+
+        return $actions
+            ->update(Crud::PAGE_INDEX, Action::NEW, function (Action $action) {
+                return $action->setIcon('fa fa-plus')->setLabel('Ajouter une utilisateurs');
+            })
+            ->update(Crud::PAGE_INDEX, Action::EDIT, function (Action $action) {
+                return $action->setIcon('')->setLabel('Détails');
+            })
+            ->add(Crud::PAGE_INDEX, $changePassword)->setPermission(Action::DELETE,'ROLE_ADMIN')
+            ->update(Crud::PAGE_EDIT, Action::SAVE_AND_RETURN, function (Action $action) {
+                return $action->setIcon('')->setLabel('Sauvegarder les changements');
+            })
+            ->update(Crud::PAGE_EDIT, Action::SAVE_AND_CONTINUE, function (Action $action) {
+                return $action->setIcon('fa fa-pen')->setLabel('Sauvegarder');
+            })
+            ->update(Crud::PAGE_NEW, Action::SAVE_AND_ADD_ANOTHER, function (Action $action) {
+                return $action->setIcon('')->setLabel('Ajouter un nouveau');
+            })
+            ->update(Crud::PAGE_NEW, Action::SAVE_AND_RETURN, function (Action $action) {
+                return $action->setIcon('')->setLabel('Ajouter');
+            });
+    }
+
+    #[AdminRoute('/{entityId:user.id}/change-password', name: 'change_password')]
+    public function changePassword(User $user, Request $request): Response
+    {
+        $form = $this->createForm(ChangePasswordType::class);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            /** @var string $plainPassword */
+            $plainPassword = $form->get('plainPassword')->getData();
+            $flash = $this->userService->changePassword($user, $plainPassword);
+
+            $this->addFlash($flash['type'], $flash['message']);
+
+            return $this->redirectToRoute('admin_user_index');
         }
-        )
-        ->update(Crud::PAGE_EDIT, Action::SAVE_AND_CONTINUE, function (Action $action) {
-            return $action->setIcon('fa fa-pen')->setLabel('Sauvegarder');
-        }
-        )
-        ->update(Crud::PAGE_NEW, Action::SAVE_AND_ADD_ANOTHER, function (Action $action) {
-            return $action->setIcon('')->setLabel('Ajouter un nouveau');
-        }
-        )
-        ->update(Crud::PAGE_NEW, Action::SAVE_AND_RETURN, function (Action $action) {
-            return $action->setIcon('')->setLabel('Ajouter');
-        }
-        );
-}
+
+        return $this->render('admin/user/change_password.html.twig', [
+            'user' => $user,
+            'form' => $form,
+        ]);
+    }
 
 }
