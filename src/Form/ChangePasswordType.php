@@ -7,7 +7,7 @@ use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Validator\Constraints as Assert;
-
+use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class ChangePasswordType extends AbstractType
 {
@@ -34,6 +34,15 @@ class ChangePasswordType extends AbstractType
                     minMessage: 'Le mot de passe doit contenir au minimum {{ limit }} caractères.',
                 ),
             ],
+        ]);
+    }
+    public function configureOptions(OptionsResolver $resolver): void
+    {
+        $resolver->setDefaults([
+            'data_class' => null,
+            'method' => 'POST',
+            'csrf_protection' => true,
+            'csrf_token_id' => 'admin_change_password'
         ]);
     }
 }

@@ -20,6 +20,7 @@ use Symfony\Component\HttpFoundation\Response;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
+use App\Form\ChangePasswordType;
 
 class UserCrudController extends AbstractCrudController
 {
@@ -110,7 +111,12 @@ class UserCrudController extends AbstractCrudController
         #[MapEntity(id: 'id')] User $user,
         Request $request
     ): Response {
-        // Réponse temporaire pour vérifier le routage.
-        return new Response('Compte : ' . $user->getId());
+    $form = $this->createForm(ChangePasswordType::class);
+    $form->handleRequest($request);
+    return $this->render('admin/user/change_password.html.twig', [
+    'user' => $user,
+    'form' => $form
+    
+]);
     }
 }
