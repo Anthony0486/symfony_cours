@@ -10,6 +10,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Exception\ORMException;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 class UserService
@@ -18,7 +19,8 @@ class UserService
         private readonly EntityManagerInterface $em,
         private readonly UserRepository $userRepository,
         private readonly ValidatorInterface $validator,
-        private readonly UploadFileService $upload
+        private readonly UploadFileService $upload,
+        private readonly UserPasswordHasherInterface $passwordHasher,
     ) {}
         public function getUsers(): array
     {
@@ -108,5 +110,20 @@ class UserService
         }
 
         return ['type' => 'success', 'message' => 'Profil mis à jour avec succès.'];
+    }
+
+    public function changePassword(User $user, string $plainPassword): array
+    {
+        $user->setPassword($this->passwordHasher->hashPassword($user, $plainPassword));
+
+        try {
+            $this->em->flush();
+        } catch (ORMException) {
+            $this->em->refresh($user);
+
+            return ['type' => 'danger', 'message' => 'Modification du mot de passe impossible.'];
+        }
+
+        return ['type' => 'success', 'message' => 'Le mot de passe de ' . $user->getEmail() . ' a été modifié.'];
     }
 }
