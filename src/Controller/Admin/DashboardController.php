@@ -1,0 +1,42 @@
+<?php
+
+namespace App\Controller\Admin;
+
+use App\Controller\Admin\BookCrudController;
+use App\Controller\Admin\CategoryCrudController;
+use App\Controller\Admin\UserCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
+use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
+use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
+use Symfony\Component\HttpFoundation\Response;
+use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
+
+#[AdminDashboard(routePath: '/admin', routeName: 'admin')]
+class DashboardController extends AbstractDashboardController
+{
+  public function __construct(
+    private AdminUrlGenerator $adminUrlGenerator
+    ){}
+    public function index(): Response
+    {
+        $url = $this->adminUrlGenerator
+        ->setController(CategoryCrudController::class)
+        ->generateUrl();
+        return $this->redirect($url);
+    }
+
+    public function configureDashboard(): Dashboard
+    {
+        return Dashboard::new()
+            ->setTitle('EasyBook');
+    }
+
+    public function configureMenuItems(): iterable
+    {
+        yield MenuItem::linkToDashboard('Dashboard', 'fa fa-home');
+        yield MenuItem::linkTo(CategoryCrudController::class, 'Categories', 'fas fa-layer-group');
+        yield MenuItem::linkTo(BookCrudController::class, 'Books', 'fas fa-book');
+        yield MenuItem::linkTo(UserCrudController::class, 'Users', 'fas fa-users');
+    }
+}
