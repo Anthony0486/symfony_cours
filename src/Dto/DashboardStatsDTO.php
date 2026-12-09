@@ -16,7 +16,7 @@ final readonly class DashboardStatsDTO
          */
         public array $booksByCategory,
         /**
-         * list<array{book: string, total: int}>
+         * list<array{title: string, total: int}>
          */
         public array $topReservedBooks,
     ) {
