@@ -6,4 +6,32 @@
 
 {% block main %}
     <p>Bienvenue sur le tableau de bord de Book Library.</p>
+
+    <ul>
+        <li>Total des livres : {{ stats.totalBooks }}</li>
+        <li>Livres réservés : {{ stats.reservedBooks }}</li>
+        <li>Livres non réservés : {{ stats.unreservedBooks }}</li>
+        <li>Total des réservations : {{ stats.totalReservations }}</li>
+        <li>Taux de réservation : {{ stats.reservationRate }} %</li>
+        <li>Total des utilisateurs : {{ stats.totalUsers }}</li>
+        <li>Total des catégories : {{ stats.totalCategories }}</li>
+    </ul>
+
+    <h2>Livres par catégorie</h2>
+    <ul>
+        {% for row in stats.booksByCategory %}
+            <li>{{ row.category }} : {{ row.total }}</li>
+        {% else %}
+            <li>Aucune donnée</li>
+        {% endfor %}
+    </ul>
+
+    <h2>Top 5 des livres réservés</h2>
+    <ul>
+        {% for row in stats.topReservedBooks %}
+            <li>{{ row.title }} : {{ row.total }}</li>
+        {% else %}
+            <li>Aucune réservation</li>
+        {% endfor %}
+    </ul>
 {% endblock %}
