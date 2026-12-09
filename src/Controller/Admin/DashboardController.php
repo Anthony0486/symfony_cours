@@ -5,6 +5,7 @@ namespace App\Controller\Admin;
 use App\Controller\Admin\BookCrudController;
 use App\Controller\Admin\CategoryCrudController;
 use App\Controller\Admin\UserCrudController;
+use App\Service\StatisticsService;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
@@ -14,9 +15,16 @@ use Symfony\Component\HttpFoundation\Response;
 #[AdminDashboard(routePath: '/admin', routeName: 'admin')]
 class DashboardController extends AbstractDashboardController
 {
+    public function __construct(
+        private readonly StatisticsService $statisticsService,
+    ) {
+    }
+
     public function index(): Response
     {
-        return $this->render('admin/dashboard.html.twig');
+        return $this->render('admin/dashboard.html.twig', [
+            'stats' => $this->statisticsService->getDashboardStats(),
+        ]);
         // $url = $this->adminUrlGenerator
         // ->setController(CategoryCrudController::class)
         // ->generateUrl();
