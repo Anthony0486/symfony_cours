@@ -36,4 +36,18 @@ class EmailService
         }
         return ['type' => 'success', 'message' => 'Email envoyé avec succès.'];
     }
+    public function sendResetPasswordEmail(User $user, string $resetUrl): void
+{
+    $email = new TemplatedEmail()
+        ->from('webapp@adrar.local')
+        ->to($user->getEmail() ?? '')
+        ->subject('Réinitialisation de votre mot de passe')
+        ->htmlTemplate('emails/reset_password.html.twig')
+        ->context([
+            'expediteur' => 'webapp@adrar.local',
+            'destinataire' => $user->getEmail(),
+            'resetUrl' => $resetUrl,
+        ]);
+        $this->mailer->send($email);
+}
 }
