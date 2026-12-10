@@ -65,6 +65,15 @@
               >
                 Modifier mes informations
               </a>
+              {% if is_granted('ROLE_ADMIN') %}
+                <a
+                  href="{{ path('admin') }}"
+                  data-turbo="false"
+                  class="block px-3 py-2 text-sm font-semibold text-sky-700 bg-sky-100 rounded-xl hover:bg-sky-50 transition"
+                >
+                  Dashboard admin
+                </a>
+              {% endif %}
               <a
                 href="{{ path('app_logout') }}"
                 data-turbo="false"

@@ -2,7 +2,7 @@
 
 namespace App\Service;
 
-use App\DTO\DashboardStatsDTO;
+use App\Dto\DashboardStatsDTO;
 use App\Repository\BookRepository;
 use App\Repository\CategoryRepository;
 use App\Repository\UserRepository;
