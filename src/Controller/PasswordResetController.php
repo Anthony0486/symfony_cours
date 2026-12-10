@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Form\ForgotPasswordType;
 use App\Service\PasswordResetService;
+use App\Form\ChangePasswordType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -53,10 +54,52 @@ public function link(string $token, Request $request): Response
 
 #[Route('/reset-password', name: 'app_reset_password', methods: ['GET', 'POST'])]
 public function reset(Request $request): Response
-{   
-    $token = $this->resetPasswordHelper->validateTokenAndFetchUser($token);
-    // TODO : vérifier le jeton et traiter le formulaire à l'étape 8.
+{
+    $session = $request->getSession();
+    $token = $session->get('password_reset_token');
 
-    return new Response('Formulaire à construire');
+    if (!\is_string($token) || '' === $token) {
+        $this->addFlash('danger', 'Lien de réinitialisation invalide ou expiré.');
+
+        return $this->redirectToRoute('app_forgot_password');
+    }
+
+    try {
+        $this->passwordResetService->validateToken($token);
+    } catch (ResetPasswordExceptionInterface) {
+        $session->remove('password_reset_token');
+        $this->addFlash('danger', 'Lien de réinitialisation invalide ou expiré.');
+
+        return $this->redirectToRoute('app_forgot_password');
+    }
+
+    $form = $this->createForm(ChangePasswordType::class);
+    $form->handleRequest($request);
+
+    if ($form->isSubmitted() && $form->isValid()) {
+        /** @var string $plainPassword */
+        $plainPassword = $form->get('plainPassword')->getData();
+
+        try {
+            $this->passwordResetService->resetPassword($token, $plainPassword);
+        } catch (ResetPasswordExceptionInterface) {
+            $session->remove('password_reset_token');
+            $this->addFlash('danger', 'Lien de réinitialisation invalide ou expiré.');
+
+            return $this->redirectToRoute('app_forgot_password');
+        }
+
+        $session->remove('password_reset_token');
+        $this->addFlash('success', 'Votre mot de passe a été réinitialisé. Vous pouvez vous connecter.');
+
+        return $this->redirectToRoute('app_login');
+    }
+
+    $response = $this->render('security/reset_password.html.twig', [
+        'form' => $form,
+    ]);
+    $response->headers->set('Cache-Control', 'no-store');
+
+    return $response;
 }
 }
