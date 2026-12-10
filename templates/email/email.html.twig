@@ -1,0 +1,15 @@
+{% apply inline_css(source('@styles/email.css')) %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bienvenue sur {{ expediteur }}</title>
+</head>
+<body>
+    <h1>Bonjour {{ destinataire }} !</h1>
+    <p>Votre compte a été créé avec succès.</p>
+    <p><a class="lien-suivi" href="{{ url('app_home') }}">Lien vers le site</a></p>
+</body>
+</html>
+{% endapply %}

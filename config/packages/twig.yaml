@@ -1,5 +1,8 @@
 twig:
     file_name_pattern: '*.twig'
+    paths:
+        # point this wherever your css files live
+        '%kernel.project_dir%/assets/styles': styles
 
 when@test:
     twig:
